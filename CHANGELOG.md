@@ -1,3 +1,8 @@
+## v0.2.0
+
+### Added
+
+- Add the commit message check and the committed check
 ## v0.1.0
 
 ### Added
