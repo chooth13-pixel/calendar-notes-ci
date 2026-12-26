@@ -23,12 +23,13 @@ Calendar Notes is a date-only calendar web app: each event is a note on a day, w
 |---|---|
 | `toolrun/` | The one way scripts call other tools, with the real runner |
 | `toolrun/toolruntest/` | The fake runner for tests: it records each call and gives set replies |
+| `commitmsg/` | The commit message check: each commit in a range starts with a [Conventional Commits](https://www.conventionalcommits.org/) type, such as `feat:`, or is a merge |
 | `internal/pipeline/` | This repo's own pipeline, one file per stage, which other repos can't import |
 | `cmd/pipeline/` | The program the git hooks run |
 | `.githooks/` | The git hooks that start the pipeline |
 | `cliff.toml` | How the changelog is grouped |
 
-Usage examples for `toolrun` and `toolruntest` are in their `example_test.go` files.
+Usage examples for `toolrun`, `toolruntest` and `commitmsg` are in their `example_test.go` files.
 
 ## Using it from another repo
 
@@ -72,8 +73,8 @@ go test ./...
 
 | Stage | What it does |
 |---|---|
-| Branch check | Stops on any branch but `test/<name>`, or one that doesn't hold `main`'s latest commit, as `main` couldn't move to it |
-| Checks | gofmt, go vet, golangci-lint and the tests |
+| Branch check | Stops on any branch but `test/<name>`, one with changed or untracked files that aren't committed, or one that doesn't hold `main`'s latest commit, as `main` couldn't move to it |
+| Checks | The commit messages since `main`, then gofmt, go vet, golangci-lint and the tests |
 | Version | Works out the next version from the commit messages (see [Versions](#versions)) |
 | Changelog | Adds the new version's section to `CHANGELOG.md` and commits it, with the hooks off |
 | Move main | Fast-forwards `main` to the branch |

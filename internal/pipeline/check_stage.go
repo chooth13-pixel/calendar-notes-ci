@@ -4,10 +4,15 @@ import (
 	"fmt"
 	"path/filepath"
 
+	"github.com/chooth13-pixel/calendar-notes-ci/commitmsg"
 	"github.com/chooth13-pixel/calendar-notes-ci/toolrun"
 )
 
 func checkStage(r toolrun.Runner) error {
+	err := commitmsg.CheckRange(r, "main..HEAD")
+	if err != nil {
+		return err
+	}
 	goroot, err := r.Output("go", "env", "GOROOT")
 	if err != nil {
 		return err
