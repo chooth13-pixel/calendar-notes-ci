@@ -5,11 +5,20 @@ import (
 	"path/filepath"
 
 	"github.com/chooth13-pixel/calendar-notes-ci/commitmsg"
+	"github.com/chooth13-pixel/calendar-notes-ci/secretscan"
 	"github.com/chooth13-pixel/calendar-notes-ci/toolrun"
 )
 
 func checkStage(r toolrun.Runner) error {
 	err := commitmsg.CheckRange(r, "main..HEAD")
+	if err != nil {
+		return err
+	}
+	gitleaksPath, err := toolPath(r, "pipeline.gitleaks", "gitleaks")
+	if err != nil {
+		return err
+	}
+	err = secretscan.Scan(r, gitleaksPath)
 	if err != nil {
 		return err
 	}

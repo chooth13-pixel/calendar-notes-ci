@@ -24,12 +24,13 @@ Calendar Notes is a date-only calendar web app: each event is a note on a day, w
 | `toolrun/` | The one way scripts call other tools, with the real runner |
 | `toolrun/toolruntest/` | The fake runner for tests: it records each call and gives set replies |
 | `commitmsg/` | The commit message check: each commit in a range starts with a [Conventional Commits](https://www.conventionalcommits.org/) type, such as `feat:`, or is a merge |
+| `secretscan/` | The secret scan: [gitleaks](https://github.com/gitleaks/gitleaks) looks for keys, tokens and passwords in every commit in the branch's history, and hides each one it finds in its output |
 | `internal/pipeline/` | This repo's own pipeline, one file per stage, which other repos can't import |
 | `cmd/pipeline/` | The program the git hooks run |
 | `.githooks/` | The git hooks that start the pipeline |
 | `cliff.toml` | How the changelog is grouped |
 
-Usage examples for `toolrun`, `toolruntest` and `commitmsg` are in their `example_test.go` files.
+Usage examples for each package are in its `example_test.go` file.
 
 ## Using it from another repo
 
@@ -45,12 +46,15 @@ Moving to a newer version is a change like any other in that repo, checked by it
 
 Needs [Go](https://go.dev/dl/) 1.27 or newer. `go.mod` pins the exact version, which Go fetches by itself on first use.
 
-The pipeline also needs [golangci-lint](https://golangci-lint.run/welcome/install/) 2.16 and [git-cliff](https://github.com/orhun/git-cliff/releases) 2.14 or later, and a key that git signs tags with (`user.signingkey`).
+The pipeline also needs [golangci-lint](https://golangci-lint.run/welcome/install/) 2.16, [git-cliff](https://github.com/orhun/git-cliff/releases) 2.14 or later and [gitleaks](https://github.com/gitleaks/gitleaks#installing) 8.30, and a key that git signs tags with (`user.signingkey`).
 
 After cloning:
 
 1. Turn on the git hooks, and make a merge on `main` always a merge commit, which they refuse: `git config core.hooksPath .githooks` and `git config branch.main.mergeoptions --no-ff`
-2. If golangci-lint or git-cliff isn't on the PATH, or a git hook sees a different PATH, point this copy at it: `git config pipeline.golangciLint <tools-dir>/golangci-lint` and `git config pipeline.gitCliff <tools-dir>/git-cliff`. Without a setting, the pipeline uses the tool on the PATH.
+2. If golangci-lint, git-cliff or gitleaks isn't on the PATH, or a git hook sees a different PATH, point this copy at it. Without a setting, the pipeline uses the tool on the PATH:
+   - `git config pipeline.golangciLint <tools-dir>/golangci-lint`
+   - `git config pipeline.gitCliff <tools-dir>/git-cliff`
+   - `git config pipeline.gitleaks <tools-dir>/gitleaks`
 
 These settings stay in `.git/config`, which is never committed. To check that the hooks are on, `git config --get core.hooksPath` should print `.githooks`.
 
@@ -61,6 +65,7 @@ Changes are made on `dev`, where a commit starts nothing. When a change is ready
 The pipeline runs these, and they can also run by hand:
 
 ```sh
+gitleaks git --no-banner --redact --verbose --log-opts=HEAD .
 gofmt -l .
 go vet ./...
 golangci-lint run ./...
@@ -71,10 +76,25 @@ go test ./...
 
 `go run ./cmd/pipeline` runs the stages below in order, and a failing stage stops the run. It runs only on a `test/<name>` branch. Each stage is a file in `internal/pipeline/`.
 
+```mermaid
+flowchart TD
+  dev["Work on dev: commits start nothing"] -- "finished work" --> start(["Commit, merge or rebase on a test/* branch"])
+  start --> check{"Branch check"}
+  check -- "other branch, uncommitted file, or main moved past it" --> refused(["Refused: nothing else runs"])
+  check -- "ok" --> checks["Checks: commit messages, secret scan, gofmt, go vet, golangci-lint, tests"]
+  checks --> version["Version: the next version from the commit messages"]
+  version --> changelog["Changelog: commit the new version's section"]
+  changelog --> move["Move main forward"]
+  move --> tag["Tag: the signed version tag"]
+  tag --> delete["Delete the test branch"]
+  delete --> passed(["Passed: the folder is on main"])
+  checks & version & changelog -- "fails" --> failed(["Failed: the branch is kept, main stays put"])
+```
+
 | Stage | What it does |
 |---|---|
 | Branch check | Stops on any branch but `test/<name>`, one with changed or untracked files that aren't committed, or one that doesn't hold `main`'s latest commit, as `main` couldn't move to it |
-| Checks | The commit messages since `main`, then gofmt, go vet, golangci-lint and the tests |
+| Checks | The commit messages since `main`, the secret scan over every commit, then gofmt, go vet, golangci-lint and the tests |
 | Version | Works out the next version from the commit messages (see [Versions](#versions)) |
 | Changelog | Adds the new version's section to `CHANGELOG.md` and commits it, with the hooks off |
 | Move main | Fast-forwards `main` to the branch |

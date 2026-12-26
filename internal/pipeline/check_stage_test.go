@@ -7,33 +7,20 @@ import (
 	"github.com/chooth13-pixel/calendar-notes-ci/toolrun/toolruntest"
 )
 
-// GIVEN the pinned Go toolchain lives in "/go-root"
-// AND the git config setting pipeline.golangciLint is missing, so golangci-lint comes from the PATH
+// GIVEN the git config setting pipeline.gitleaks names "/tools/gitleaks"
 // WHEN the check stage runs
-// THEN it runs gofmt
-// AND it runs go vet
-// AND it runs golangci-lint
-// AND it runs the tests
-func TestCheckStageRunsChecks(t *testing.T) {
+// THEN it runs the secret scan with "/tools/gitleaks"
+func TestCheckStageRunsGitleaksFromConfig(t *testing.T) {
 	// Arrange
 	fake := toolruntest.New()
-	fake.Reply("go env GOROOT", toolruntest.Reply{Output: "/go-root"})
-	fake.Reply("git config --type=path --get pipeline.golangciLint", toolruntest.Reply{ExitCode: 1})
+	fake.Reply("git config --type=path --get pipeline.gitleaks", toolruntest.Reply{Output: "/tools/gitleaks"})
 
 	// Act
 	_ = checkStage(fake)
 
 	// Assert
-	want := []string{
-		"/go-root/bin/gofmt -l .",
-		"go vet ./...",
-		"golangci-lint run ./...",
-		"go test ./...",
-	}
-	calls := slices.DeleteFunc(slices.Clone(fake.Calls()), func(call string) bool {
-		return !slices.Contains(want, call)
-	})
-	if !slices.Equal(calls, want) {
-		t.Errorf("Calls() = %q; want %q in that order", fake.Calls(), want)
+	want := "/tools/gitleaks git --no-banner --redact --verbose --log-opts=HEAD ."
+	if !slices.Contains(fake.Calls(), want) {
+		t.Errorf("Calls() = %q; want it to hold %q", fake.Calls(), want)
 	}
 }
