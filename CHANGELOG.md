@@ -1,3 +1,8 @@
+## v0.3.0
+
+### Added
+
+- Add the secret scan
 ## v0.2.0
 
 ### Added
