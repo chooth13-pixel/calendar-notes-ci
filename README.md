@@ -1,0 +1,119 @@
+# calendar-notes-ci
+
+Part of Calendar Notes, with its docs in [`calendar-notes`](https://github.com/chooth13-pixel/calendar-notes).
+
+Calendar Notes is a date-only calendar web app: each event is a note on a day, with no times. This repo holds the Go code its other repos share in their scripts and pipelines. The other repos use it at a pinned version, so a change here reaches a repo only when that repo moves to the new version.
+
+## Contents
+
+- [Where it lives](#where-it-lives)
+- [Using it from another repo](#using-it-from-another-repo)
+- [Getting started](#getting-started)
+- [Checks](#checks)
+- [Pipeline](#pipeline)
+  - [Git hooks](#git-hooks)
+- [Versions](#versions)
+  - [Releasing](#releasing)
+  - [Changelog](#changelog)
+- [License](#license)
+
+## Where it lives
+
+| Path | What it holds |
+|---|---|
+| `toolrun/` | The one way scripts call other tools, with the real runner |
+| `toolrun/toolruntest/` | The fake runner for tests: it records each call and gives set replies |
+| `internal/pipeline/` | This repo's own pipeline, one file per stage, which other repos can't import |
+| `cmd/pipeline/` | The program the git hooks run |
+| `.githooks/` | The git hooks that start the pipeline |
+| `cliff.toml` | How the changelog is grouped |
+
+Usage examples for `toolrun` and `toolruntest` are in their `example_test.go` files.
+
+## Using it from another repo
+
+Add it at a version, then import its packages:
+
+```sh
+go get github.com/chooth13-pixel/calendar-notes-ci@<version>
+```
+
+Moving to a newer version is a change like any other in that repo, checked by its own pipeline.
+
+## Getting started
+
+Needs [Go](https://go.dev/dl/) 1.27 or newer. `go.mod` pins the exact version, which Go fetches by itself on first use.
+
+The pipeline also needs [golangci-lint](https://golangci-lint.run/welcome/install/) 2.16 and [git-cliff](https://github.com/orhun/git-cliff/releases) 2.14 or later, and a key that git signs tags with (`user.signingkey`).
+
+After cloning:
+
+1. Turn on the git hooks, and make a merge on `main` always a merge commit, which they refuse: `git config core.hooksPath .githooks` and `git config branch.main.mergeoptions --no-ff`
+2. If golangci-lint or git-cliff isn't on the PATH, or a git hook sees a different PATH, point this copy at it: `git config pipeline.golangciLint <tools-dir>/golangci-lint` and `git config pipeline.gitCliff <tools-dir>/git-cliff`. Without a setting, the pipeline uses the tool on the PATH.
+
+These settings stay in `.git/config`, which is never committed. To check that the hooks are on, `git config --get core.hooksPath` should print `.githooks`.
+
+Changes are made on `dev`, where a commit starts nothing. When a change is ready, make a `test/<name>` branch from `main`, then merge `dev` into it: that merge starts the pipeline in that terminal. A failed run keeps its branch, to look into.
+
+## Checks
+
+The pipeline runs these, and they can also run by hand:
+
+```sh
+gofmt -l .
+go vet ./...
+golangci-lint run ./...
+go test ./...
+```
+
+## Pipeline
+
+`go run ./cmd/pipeline` runs the stages below in order, and a failing stage stops the run. It runs only on a `test/<name>` branch. Each stage is a file in `internal/pipeline/`.
+
+| Stage | What it does |
+|---|---|
+| Branch check | Stops on any branch but `test/<name>`, or one that doesn't hold `main`'s latest commit, as `main` couldn't move to it |
+| Checks | gofmt, go vet, golangci-lint and the tests |
+| Version | Works out the next version from the commit messages (see [Versions](#versions)) |
+| Changelog | Adds the new version's section to `CHANGELOG.md` and commits it, with the hooks off |
+| Move main | Fast-forwards `main` to the branch |
+| Tag | Makes the signed tag `v<version>` |
+| Delete branch | Switches to `main` and deletes the test branch |
+
+### Git hooks
+
+Each of these calls `.githooks/start-pipeline`, which starts the pipeline on a `test/<name>` branch and waits for it:
+
+- `post-commit`, after a commit
+- `post-merge`, after a merge
+- `post-rewrite`, after a rebase
+
+A change on any other branch starts nothing. `pre-commit` and `pre-merge-commit` refuse a commit on `main`, including a merge commit, because `main` only moves when a run passes.
+
+## Versions
+
+Versions follow the commit types since the last version tag, in [Conventional Commits](https://www.conventionalcommits.org/):
+
+| Commits since the last version | Next version |
+|---|---|
+| A breaking change: a `!` before the colon, such as `feat!: ...`, or a `BREAKING CHANGE:` line in the body | Next major, such as 1.2.3 to 2.0.0 |
+| A `feat` | Next minor, such as 1.2.3 to 1.3.0 |
+| Anything else | Next patch, such as 1.2.3 to 1.2.4 |
+
+The first version is 0.1.0.
+
+### Releasing
+
+A passing run makes the version tag on this machine but doesn't push it. Other repos can use the version only once its tag is on GitHub, so push it by hand:
+
+```sh
+git push origin v<version>
+```
+
+### Changelog
+
+`CHANGELOG.md` gets a section for each version, newest first. [git-cliff](https://git-cliff.org/) builds it from the commit messages since the last version, grouped by type as `cliff.toml` sets out.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

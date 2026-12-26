@@ -1,0 +1,5 @@
+#!/bin/sh
+case "$(git branch --show-current)" in test/*) ;; *) exit 0 ;; esac
+# Reason: git passes its own GIT_* settings to hooks, so they are cleared, or the pipeline's git commands would be pointed at this commit's files.
+for name in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$name"; done
+exec go run ./cmd/pipeline

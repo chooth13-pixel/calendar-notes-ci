@@ -1,0 +1,4 @@
+#!/bin/sh
+[ "$(git branch --show-current)" = main ] || exit 0
+echo "Merge commits on main are refused. Put the change on a test/<name> branch." >&2
+exit 1
