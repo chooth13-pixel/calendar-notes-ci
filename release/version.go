@@ -1,4 +1,4 @@
-package pipeline
+package release
 
 import (
 	"fmt"
@@ -9,7 +9,8 @@ import (
 	"github.com/chooth13-pixel/calendar-notes-ci/toolrun"
 )
 
-func versionStage(r toolrun.Runner) (newestVersion string, nextVersion string, err error) {
+// NextVersion returns the newest version tag, such as "v1.2.3", or "" when there is none, and the next version without the "v", worked out from the commit types since that tag. The first version is 0.1.0.
+func NextVersion(r toolrun.Runner) (newestVersion string, nextVersion string, err error) {
 	list, err := r.Output("git", "tag", "--list", "v*", "--sort=-v:refname")
 	if err != nil {
 		return "", "", err

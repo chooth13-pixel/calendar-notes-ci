@@ -1,0 +1,49 @@
+package release_test
+
+import (
+	"fmt"
+
+	"github.com/chooth13-pixel/calendar-notes-ci/release"
+	"github.com/chooth13-pixel/calendar-notes-ci/toolrun/toolruntest"
+)
+
+func Example() {
+	runner := toolruntest.New()
+	runner.Reply("git branch --show-current", toolruntest.Reply{Output: "test/one"})
+	runner.Reply("git config --type=path --get pipeline.gitCliff", toolruntest.Reply{ExitCode: 1})
+
+	branch, _ := release.CheckBranch(runner)
+	newestVersion, nextVersion, _ := release.NextVersion(runner)
+	_ = release.AddChangelog(runner, newestVersion, nextVersion)
+	_ = release.MoveMain(runner)
+	_ = release.Tag(runner, nextVersion)
+	_ = release.DeleteBranch(runner, branch)
+
+	for _, call := range runner.Calls() {
+		fmt.Println(call)
+	}
+	// Output:
+	// git branch --show-current
+	// git status --porcelain
+	// git merge-base --is-ancestor main HEAD
+	// git tag --list v* --sort=-v:refname
+	// git config --type=path --get pipeline.gitCliff
+	// git-cliff --config cliff.toml --unreleased --tag v0.1.0 --prepend CHANGELOG.md
+	// git add CHANGELOG.md
+	// git -c core.hooksPath=/dev/null commit --quiet -m docs: changelog for 0.1.0
+	// git fetch --quiet . HEAD:main
+	// git tag -s v0.1.0 -m Version 0.1.0
+	// git switch --quiet main
+	// git branch --quiet -d test/one
+}
+
+func ExampleNextVersion() {
+	runner := toolruntest.New()
+	runner.Reply("git tag --list v* --sort=-v:refname", toolruntest.Reply{Output: "v1.2.3\nv1.2.2"})
+	runner.Reply("git log --format=%s v1.2.3..HEAD", toolruntest.Reply{Output: "fix: trim the output\nfeat: add the changelog"})
+
+	newestVersion, nextVersion, err := release.NextVersion(runner)
+
+	fmt.Println(newestVersion, nextVersion, err)
+	// Output: v1.2.3 1.3.0 <nil>
+}

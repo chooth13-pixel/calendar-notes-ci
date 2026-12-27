@@ -1,11 +1,14 @@
 // Package pipeline runs the ci repo's checks and release steps on a test branch.
 package pipeline
 
-import "github.com/chooth13-pixel/calendar-notes-ci/toolrun"
+import (
+	"github.com/chooth13-pixel/calendar-notes-ci/release"
+	"github.com/chooth13-pixel/calendar-notes-ci/toolrun"
+)
 
 // Run works through the stages in order and returns the first stage's error.
 func Run(r toolrun.Runner) error {
-	branch, err := branchCheckStage(r)
+	branch, err := release.CheckBranch(r)
 	if err != nil {
 		return err
 	}
@@ -13,21 +16,21 @@ func Run(r toolrun.Runner) error {
 	if err != nil {
 		return err
 	}
-	newestVersion, nextVersion, err := versionStage(r)
+	newestVersion, nextVersion, err := release.NextVersion(r)
 	if err != nil {
 		return err
 	}
-	err = changelogStage(r, newestVersion, nextVersion)
+	err = release.AddChangelog(r, newestVersion, nextVersion)
 	if err != nil {
 		return err
 	}
-	err = moveMainStage(r)
+	err = release.MoveMain(r)
 	if err != nil {
 		return err
 	}
-	err = tagReleaseStage(r, nextVersion)
+	err = release.Tag(r, nextVersion)
 	if err != nil {
 		return err
 	}
-	return deleteBranchStage(r, branch)
+	return release.DeleteBranch(r, branch)
 }

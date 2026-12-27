@@ -14,7 +14,7 @@ func checkStage(r toolrun.Runner) error {
 	if err != nil {
 		return err
 	}
-	gitleaksPath, err := toolPath(r, "pipeline.gitleaks", "gitleaks")
+	gitleaksPath, err := toolrun.Path(r, "pipeline.gitleaks", "gitleaks")
 	if err != nil {
 		return err
 	}
@@ -37,7 +37,7 @@ func checkStage(r toolrun.Runner) error {
 	if err != nil {
 		return err
 	}
-	lintPath, err := toolPath(r, "pipeline.golangciLint", "golangci-lint")
+	lintPath, err := toolrun.Path(r, "pipeline.golangciLint", "golangci-lint")
 	if err != nil {
 		return err
 	}
