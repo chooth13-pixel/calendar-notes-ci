@@ -1,3 +1,8 @@
+## v0.5.1
+
+### Other
+
+- Add the test conventions (docs)
 ## v0.5.0
 
 ### Added
