@@ -1,4 +1,4 @@
-package pipeline
+package checks
 
 import (
 	"slices"
@@ -8,15 +8,15 @@ import (
 )
 
 // GIVEN the git config setting pipeline.gitleaks names "/tools/gitleaks"
-// WHEN the check stage runs
+// WHEN the shared checks run
 // THEN it runs the secret scan with "/tools/gitleaks"
-func TestCheckStageRunsGitleaksFromConfig(t *testing.T) {
+func TestRunRunsGitleaksFromConfig(t *testing.T) {
 	// Arrange
 	fake := toolruntest.New()
 	fake.Reply("git config --type=path --get pipeline.gitleaks", toolruntest.Reply{Output: "/tools/gitleaks"})
 
 	// Act
-	_ = checkStage(fake)
+	_ = Run(fake)
 
 	// Assert
 	want := "/tools/gitleaks git --no-banner --redact --verbose --log-opts=HEAD ."

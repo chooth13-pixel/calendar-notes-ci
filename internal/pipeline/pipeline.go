@@ -2,6 +2,7 @@
 package pipeline
 
 import (
+	"github.com/chooth13-pixel/calendar-notes-ci/checks"
 	"github.com/chooth13-pixel/calendar-notes-ci/release"
 	"github.com/chooth13-pixel/calendar-notes-ci/toolrun"
 )
@@ -12,7 +13,7 @@ func Run(r toolrun.Runner) error {
 	if err != nil {
 		return err
 	}
-	err = checkStage(r)
+	err = checks.Run(r)
 	if err != nil {
 		return err
 	}

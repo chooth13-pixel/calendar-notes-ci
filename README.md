@@ -26,7 +26,8 @@ Calendar Notes is a date-only calendar web app: each event is a note on a day, w
 | `commitmsg/` | The commit message check: each commit in a range starts with a [Conventional Commits](https://www.conventionalcommits.org/) type, such as `feat:`, or is a merge |
 | `secretscan/` | The secret scan: [gitleaks](https://github.com/gitleaks/gitleaks) looks for keys, tokens and passwords in every commit in the branch's history, and hides each one it finds in its output |
 | `release/` | The release steps around a pipeline's own checks: the branch check, version, changelog, move main, tag and delete branch |
-| `internal/pipeline/` | This repo's own pipeline and its checks stage, which other repos can't import |
+| `checks/` | The checks every repo's pipeline shares: the commit messages, the secret scan, and gofmt, go vet, golangci-lint and the tests of its Go code |
+| `internal/pipeline/` | This repo's own pipeline, which other repos can't import |
 | `cmd/pipeline/` | The program the git hooks run |
 | `.githooks/` | The git hooks that start the pipeline |
 | `cliff.toml` | How the changelog is grouped |
@@ -75,7 +76,7 @@ go test ./...
 
 ## Pipeline
 
-`go run ./cmd/pipeline` runs the stages below in order, and a failing stage stops the run. It runs only on a `test/<name>` branch. The checks stage is in `internal/pipeline/`, and the other stages come from `release/`.
+`go run ./cmd/pipeline` runs the stages below in order, and a failing stage stops the run. It runs only on a `test/<name>` branch. The checks stage comes from `checks/`, and the other stages from `release/`.
 
 ```mermaid
 flowchart TD
