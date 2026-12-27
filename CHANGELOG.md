@@ -1,3 +1,8 @@
+## v0.5.0
+
+### Added
+
+- Share the common checks with other repos' pipelines
 ## v0.4.0
 
 ### Added
