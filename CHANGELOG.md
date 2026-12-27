@@ -1,3 +1,8 @@
+## v0.4.0
+
+### Added
+
+- Share the release stages with other repos' pipelines
 ## v0.3.0
 
 ### Added
