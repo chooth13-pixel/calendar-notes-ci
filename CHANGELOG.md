@@ -1,3 +1,8 @@
+## v0.5.2
+
+### Other
+
+- Open a stage's Gherkin comment with its stage line (docs)
 ## v0.5.1
 
 ### Other
