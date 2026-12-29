@@ -32,7 +32,7 @@ Calendar Notes is a date-only calendar web app: each event is a note on a day, w
 | `commitmsg/` | The commit message check: each commit in a range starts with a [Conventional Commits](https://www.conventionalcommits.org/) type, such as `feat:`, or is a merge |
 | `secretscan/` | The secret scan: [gitleaks](https://github.com/gitleaks/gitleaks) looks for keys, tokens and passwords in every commit in the branch's history, and hides each one it finds in its output |
 | `release/` | The release steps around a pipeline's own checks: the branch check, version, changelog, move main, tag and delete branch |
-| `checks/` | The checks every repo's pipeline shares: the commit messages, the secret scan, and gofmt, go vet, golangci-lint and the tests of its Go code |
+| `checks/` | The checks every repo's pipeline shares: the commit messages, the secret scan, and gofmt, go vet, golangci-lint, the tests and the [govulncheck](https://go.dev/doc/security/vuln/) scan of its Go code |
 | `internal/pipeline/` | This repo's own pipeline, which other repos can't import |
 | `cmd/pipeline/` | The program the git hooks run |
 | `.githooks/` | The git hooks that start the pipeline |
@@ -55,15 +55,22 @@ Moving to a newer version is a change like any other in that repo, checked by it
 
 Needs [Go](https://go.dev/dl/) 1.27 or newer. `go.mod` pins the exact version, which Go fetches by itself on first use.
 
-The pipeline also needs [golangci-lint](https://golangci-lint.run/welcome/install/) 2.16, [git-cliff](https://github.com/orhun/git-cliff/releases) 2.14 or later and [gitleaks](https://github.com/gitleaks/gitleaks#installing) 8.30, and a key that git signs tags with (`user.signingkey`).
+The pipeline also needs:
+
+- [golangci-lint](https://golangci-lint.run/welcome/install/) 2.16
+- [git-cliff](https://github.com/orhun/git-cliff/releases) 2.14 or later
+- [gitleaks](https://github.com/gitleaks/gitleaks#installing) 8.30
+- [govulncheck](https://go.dev/doc/security/vuln/) 1.11: `go install golang.org/x/vuln/cmd/govulncheck@v1.11.0`
+- a key that git signs tags with (`user.signingkey`)
 
 After cloning:
 
 1. Turn on the git hooks, and make a merge on `main` always a merge commit, which they refuse: `git config core.hooksPath .githooks` and `git config branch.main.mergeoptions --no-ff`
-2. If golangci-lint, git-cliff or gitleaks isn't on the PATH, or a git hook sees a different PATH, point this copy at it. Without a setting, the pipeline uses the tool on the PATH:
+2. If golangci-lint, git-cliff, gitleaks or govulncheck isn't on the PATH, or a git hook sees a different PATH, point this copy at it. Without a setting, the pipeline uses the tool on the PATH:
    - `git config pipeline.golangciLint <tools-dir>/golangci-lint`
    - `git config pipeline.gitCliff <tools-dir>/git-cliff`
    - `git config pipeline.gitleaks <tools-dir>/gitleaks`
+   - `git config pipeline.govulncheck <tools-dir>/govulncheck`
 
 These settings stay in `.git/config`, which is never committed. To check that the hooks are on, `git config --get core.hooksPath` should print `.githooks`.
 
@@ -79,6 +86,7 @@ gofmt -l .
 go vet ./...
 golangci-lint run ./...
 go test ./...
+govulncheck ./...
 ```
 
 ## Pipeline

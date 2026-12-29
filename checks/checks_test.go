@@ -24,3 +24,43 @@ func TestRunRunsGitleaksFromConfig(t *testing.T) {
 		t.Errorf("Calls() = %q; want it to hold %q", fake.Calls(), want)
 	}
 }
+
+// GIVEN the git config setting pipeline.govulncheck names "/tools/govulncheck"
+// WHEN the shared checks run
+// THEN it runs the govulncheck scan with "/tools/govulncheck"
+func TestRunRunsGovulncheckFromConfig(t *testing.T) {
+	// Arrange
+	fake := toolruntest.New()
+	fake.Reply("git config --type=path --get pipeline.govulncheck", toolruntest.Reply{Output: "/tools/govulncheck"})
+
+	// Act
+	_ = Run(fake)
+
+	// Assert
+	want := "/tools/govulncheck ./..."
+	if !slices.Contains(fake.Calls(), want) {
+		t.Errorf("Calls() = %q; want it to hold %q", fake.Calls(), want)
+	}
+}
+
+// GIVEN the git config setting pipeline.govulncheck is missing
+// WHEN the shared checks run
+// THEN their last step is the govulncheck scan from the PATH
+// AND it runs after the tests
+func TestRunEndsWithGovulncheckAfterTheTests(t *testing.T) {
+	// Arrange
+	fake := toolruntest.New()
+	fake.Reply("git config --type=path --get pipeline.govulncheck", toolruntest.Reply{ExitCode: 1})
+
+	// Act
+	_ = Run(fake)
+
+	// Assert
+	calls := fake.Calls()
+	if calls[len(calls)-1] != "govulncheck ./..." {
+		t.Errorf("last call = %q; want %q", calls[len(calls)-1], "govulncheck ./...")
+	}
+	if slices.Index(calls, "go test ./...") > slices.Index(calls, "govulncheck ./...") {
+		t.Errorf("Calls() = %q; want go test ./... before govulncheck ./...", calls)
+	}
+}

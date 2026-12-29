@@ -1,4 +1,4 @@
-// Package checks runs the checks every repo's pipeline shares: the commit messages since main, the secret scan, and gofmt, go vet, golangci-lint and the tests of the repo's Go code.
+// Package checks runs the checks every repo's pipeline shares: the commit messages since main, the secret scan, and gofmt, go vet, golangci-lint, the tests and the govulncheck scan of the repo's Go code.
 package checks
 
 import (
@@ -10,7 +10,7 @@ import (
 	"github.com/chooth13-pixel/calendar-notes-ci/toolrun"
 )
 
-// Run runs the shared checks in order and returns the first one's error. Gitleaks and golangci-lint come from git config pipeline.gitleaks and pipeline.golangciLint, or the PATH.
+// Run runs the shared checks in order and returns the first one's error. Gitleaks, golangci-lint and govulncheck come from git config pipeline.gitleaks, pipeline.golangciLint and pipeline.govulncheck, or the PATH.
 func Run(r toolrun.Runner) error {
 	err := commitmsg.CheckRange(r, "main..HEAD")
 	if err != nil {
@@ -47,5 +47,13 @@ func Run(r toolrun.Runner) error {
 	if err != nil {
 		return err
 	}
-	return r.Run("go", "test", "./...")
+	err = r.Run("go", "test", "./...")
+	if err != nil {
+		return err
+	}
+	govulncheckPath, err := toolrun.Path(r, "pipeline.govulncheck", "govulncheck")
+	if err != nil {
+		return err
+	}
+	return r.Run(govulncheckPath, "./...")
 }

@@ -12,6 +12,7 @@ func ExampleRun() {
 	runner.Reply("go env GOROOT", toolruntest.Reply{Output: "/go-root"})
 	runner.Reply("git config --type=path --get pipeline.gitleaks", toolruntest.Reply{ExitCode: 1})
 	runner.Reply("git config --type=path --get pipeline.golangciLint", toolruntest.Reply{ExitCode: 1})
+	runner.Reply("git config --type=path --get pipeline.govulncheck", toolruntest.Reply{ExitCode: 1})
 
 	err := checks.Run(runner)
 
@@ -30,4 +31,6 @@ func ExampleRun() {
 	// git config --type=path --get pipeline.golangciLint
 	// golangci-lint run ./...
 	// go test ./...
+	// git config --type=path --get pipeline.govulncheck
+	// govulncheck ./...
 }
