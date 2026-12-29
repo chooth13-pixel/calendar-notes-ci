@@ -1,3 +1,8 @@
+## v0.6.0
+
+### Added
+
+- Add the govulncheck scan to the shared checks
 ## v0.5.2
 
 ### Other
