@@ -1,4 +1,4 @@
-// Package checks runs the checks every repo's pipeline shares: the commit messages since main, the secret scan, and gofmt, go vet, golangci-lint, the tests and the govulncheck scan of the repo's Go code.
+// Package checks runs the checks every repo's pipeline shares: Run runs the commit messages since main, the secret scan, and gofmt, go vet, golangci-lint, the tests and the govulncheck scan of the repo's Go code; FormatLint runs a Node repo's format check and lint, TypeCheck its type check, and Audit its npm audit.
 package checks
 
 import (
