@@ -59,6 +59,32 @@ func Fingerprint(r toolrun.Runner, repository string, version string) (string, e
 	return "", fmt.Errorf("the registry gave no fingerprint for %s version %s", repository, version)
 }
 
+// VersionIsImage says whether a repository's version is the image with the local image ID id. It is false when the registry answers that it doesn't hold the version, such as after the registry was made again.
+func VersionIsImage(r toolrun.Runner, repository string, version string, id string) (bool, error) {
+	if StatusCode(r, repository, "manifests", version) == "404" {
+		return false, nil
+	}
+	fingerprint, err := Fingerprint(r, repository, version)
+	if err != nil {
+		return false, err
+	}
+	if fingerprint == id {
+		return true, nil
+	}
+	// Reason: the local image ID is the manifest's fingerprint only with Docker's containerd image store, and the settings blob's otherwise, so both are compared.
+	out, err := r.Output("curl", "-sf", "-H", "Accept: "+manifestKinds, "http://"+Address+"/v2/"+repository+"/manifests/"+version)
+	if err != nil {
+		return false, err
+	}
+	var manifest struct {
+		Config struct {
+			Digest string `json:"digest"`
+		} `json:"config"`
+	}
+	err = json.Unmarshal([]byte(out), &manifest)
+	return err == nil && manifest.Config.Digest == id, err
+}
+
 // Remove removes a repository's image with the fingerprint, with every version that names it.
 func Remove(r toolrun.Runner, repository string, fingerprint string) error {
 	_, err := r.Output("curl", "-sf", "-X", "DELETE", "http://"+Address+"/v2/"+repository+"/manifests/"+fingerprint)

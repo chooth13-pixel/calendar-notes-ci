@@ -108,3 +108,8 @@ func Line(label string, fingerprint string, known bool) string {
 func Pin(r toolrun.Runner, gitopsRepo string, args ...string) error {
 	return r.Run("go", append([]string{"-C", gitopsRepo, "run", "./scripts/cmd/pin"}, args...)...)
 }
+
+// TestPipeline runs calendar-notes-gitops's test pipeline in the folder gitopsRepo, for a run that makes no release set: with no args on the versions its main pins, or with the app, version, fingerprint and hand-off note of a new version to pin. Its error means the run failed or never started.
+func TestPipeline(r toolrun.Runner, gitopsRepo string, args ...string) error {
+	return r.Run("go", append([]string{"-C", gitopsRepo, "run", "./scripts/cmd/test-pipeline"}, args...)...)
+}

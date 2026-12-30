@@ -34,8 +34,8 @@ Calendar Notes is a date-only calendar web app: each event is a note on a day, w
 | `release/` | The release steps around a pipeline's own checks: the branch check, version, changelog, move main, tag and delete branch |
 | `checks/` | The checks every repo's pipeline shares: the commit messages, the secret scan, and gofmt, go vet, golangci-lint, the tests and the [govulncheck](https://go.dev/doc/security/vuln/) scan of its Go code; and for a Node repo, its own format check, lint and type check scripts, then the npm audit, where a high or critical finding stops the run unless the repo's `audit-allow.json` lists it until a date |
 | `stage/` | The stage runner: it prints a header for each stage and step, and a FAILED line naming the stage and step where a run stops |
-| `image/` | The image steps of a pipeline that builds an image: build, the registry check for the build, push, the hand-off line and calendar-notes-gitops's pin program, and keeping only the latest local build |
-| `registry/` | Every call to the local image registry: its status for a blob or manifest, the versions and fingerprints it holds, removing an image or a name, and freeing its disk space |
+| `image/` | The image steps of a pipeline that builds an image: whether it changed since the newest version, build, the registry check for the build, push, the hand-off line, calendar-notes-gitops's pin program and test pipeline, and keeping only the latest local build |
+| `registry/` | Every call to the local image registry: its status for a blob or manifest, the versions and fingerprints it holds, whether a version is a given local image, removing an image or a name, and freeing its disk space |
 | `internal/pipeline/` | This repo's own pipeline, which other repos can't import |
 | `cmd/pipeline/` | The program the git hooks run |
 | `.githooks/` | The git hooks that start the pipeline |

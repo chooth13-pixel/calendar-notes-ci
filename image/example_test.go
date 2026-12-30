@@ -34,3 +34,21 @@ func Example() {
 	// Fingerprint: sha256:bbb
 	// Db image: sha256:bbb (for cleanup purpose)
 }
+
+func ExampleChanged() {
+	runner := toolruntest.New()
+	runner.Reply("git for-each-ref --format=%(creatordate:unix) refs/tags/v0.3.0", toolruntest.Reply{Output: "1798502400"})
+	runner.Reply("docker image inspect --format {{.Id}} calendar-notes-db:build", toolruntest.Reply{Output: "sha256:aaa"})
+	runner.Reply("curl -s -I -H "+accept+" http://localhost:5001/v2/calendar-notes-db/manifests/0.3.0", toolruntest.Reply{Output: "Docker-Content-Digest: sha256:aaa"})
+	db := image.Image{Repository: "calendar-notes-db"}
+
+	changed, _ := image.Changed(runner, "v0.3.0", db)
+	if !changed {
+		_ = image.TestPipeline(runner, "../gitops")
+	}
+
+	fmt.Println(runner.Calls()[len(runner.Calls())-1])
+	// Output:
+	// calendar-notes-db is the same as in v0.3.0.
+	// go -C ../gitops run ./scripts/cmd/test-pipeline
+}

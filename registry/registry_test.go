@@ -81,6 +81,24 @@ func TestVersionsReturnsTheRepositorysVersions(t *testing.T) {
 	}
 }
 
+// GIVEN the registry holds version "0.3.0" of "calendar-notes-db" with the fingerprint "sha256:aaa" and the settings "sha256:bbb"
+// WHEN it is asked whether "0.3.0" is the image with the local ID "sha256:bbb"
+// THEN the answer is yes
+func TestVersionIsImageMatchesTheSettings(t *testing.T) {
+	// Arrange
+	fake := toolruntest.New()
+	fake.Reply("curl -s -I -H Accept: "+manifestKinds+" http://localhost:5001/v2/calendar-notes-db/manifests/0.3.0", toolruntest.Reply{Output: "Docker-Content-Digest: sha256:aaa"})
+	fake.Reply("curl -sf -H Accept: "+manifestKinds+" http://localhost:5001/v2/calendar-notes-db/manifests/0.3.0", toolruntest.Reply{Output: `{"config":{"digest":"sha256:bbb"}}`})
+
+	// Act
+	same, err := VersionIsImage(fake, "calendar-notes-db", "0.3.0", "sha256:bbb")
+
+	// Assert
+	if !same || err != nil {
+		t.Errorf("VersionIsImage() = %t, %v; want true, nil", same, err)
+	}
+}
+
 // GIVEN the registry holds calendar-notes-web image sha256:aaaa
 // WHEN that image is removed
 // THEN it passes
