@@ -1,3 +1,8 @@
+## v0.7.0
+
+### Added
+
+- Add the stage, image and registry packages and the format, lint, type and audit checks
 ## v0.6.0
 
 ### Added
