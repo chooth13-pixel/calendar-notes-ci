@@ -1,3 +1,8 @@
+## v0.8.1
+
+### Other
+
+- Drop the archived db repo from the docs (docs)
 ## v0.8.0
 
 ### Added
