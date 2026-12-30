@@ -1,3 +1,8 @@
+## v0.8.0
+
+### Added
+
+- Tell whether a build changed the newest version's image
 ## v0.7.0
 
 ### Added
