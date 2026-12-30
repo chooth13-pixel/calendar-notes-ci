@@ -6,7 +6,6 @@ Part of Calendar Notes, with its docs in [`calendar-notes`](https://github.com/c
 - [`calendar-notes-gitops`](https://github.com/chooth13-pixel/calendar-notes-gitops)
 - [`calendar-notes-infra`](https://github.com/chooth13-pixel/calendar-notes-infra)
 - [`calendar-notes-platform`](https://github.com/chooth13-pixel/calendar-notes-platform)
-- [`calendar-notes-db`](https://github.com/chooth13-pixel/calendar-notes-db)
 
 Calendar Notes is a date-only calendar web app: each event is a note on a day, with no times. This repo holds the Go code its other repos share in their scripts and pipelines. The other repos use it at a pinned version, so a change here reaches a repo only when that repo moves to the new version.
 

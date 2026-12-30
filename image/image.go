@@ -12,18 +12,18 @@ import (
 // ReusedImage ends a hand-off image line when the registry already held the build, so gitops's cleanup removes only the version's name, not the shared image.
 const ReusedImage = "Existing image reused (no cleanup needed)"
 
-// Image is one image a pipeline builds, such as Image{Repository: "calendar-notes-db"}. Dockerfile is the file it is built from, the repo's Dockerfile when empty.
+// Image is one image a pipeline builds, such as Image{Repository: "calendar-notes-api"}. Dockerfile is the file it is built from, the repo's Dockerfile when empty.
 type Image struct {
 	Repository string
 	Dockerfile string
 }
 
-// BuildName is the local name of the latest build, such as "calendar-notes-db:build".
+// BuildName is the local name of the latest build, such as "calendar-notes-api:build".
 func (i Image) BuildName() string {
 	return i.Repository + ":build"
 }
 
-// Pushed is the name a version is pushed under, such as "localhost:5001/calendar-notes-db:0.3.0".
+// Pushed is the name a version is pushed under, such as "localhost:5001/calendar-notes-api:0.3.0".
 func (i Image) Pushed(version string) string {
 	return registry.Address + "/" + i.Repository + ":" + version
 }
