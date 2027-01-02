@@ -16,15 +16,13 @@ func Changed(r toolrun.Runner, newestVersion string, images ...Image) (bool, err
 		fmt.Println("There is no version yet, so this run makes the first one.")
 		return true, nil
 	}
-	subjects, err := r.Output("git", "log", "--format=%s", newestVersion+"..HEAD")
+	fixed, err := hasSecurityFix(r, newestVersion)
 	if err != nil {
 		return false, err
 	}
-	for subject := range strings.Lines(subjects) {
-		if strings.HasPrefix(subject, "fix(security)") {
-			fmt.Printf("A fix(security) commit came since %s, so this run makes a new version.\n", newestVersion)
-			return true, nil
-		}
+	if fixed {
+		fmt.Printf("A fix(security) commit came since %s, so this run makes a new version.\n", newestVersion)
+		return true, nil
 	}
 	day, err := versionDay(r, newestVersion)
 	if err != nil {
@@ -63,4 +61,17 @@ func versionDay(r toolrun.Runner, versionTag string) (string, error) {
 		return "", fmt.Errorf("git gave no date for the tag %s: %w", versionTag, err)
 	}
 	return time.Unix(seconds, 0).UTC().Format(time.DateOnly), nil
+}
+
+func hasSecurityFix(r toolrun.Runner, newestVersion string) (bool, error) {
+	subjects, err := r.Output("git", "log", "--format=%s", newestVersion+"..HEAD")
+	if err != nil {
+		return false, err
+	}
+	for subject := range strings.Lines(subjects) {
+		if strings.HasPrefix(subject, "fix(security)") {
+			return true, nil
+		}
+	}
+	return false, nil
 }

@@ -72,9 +72,33 @@ func VersionIsImage(r toolrun.Runner, repository string, version string, id stri
 		return true, nil
 	}
 	// Reason: the local image ID is the manifest's fingerprint only with Docker's containerd image store, and the settings blob's otherwise, so both are compared.
+	settings, err := settingsFingerprint(r, repository, version)
+	return err == nil && settings == id, err
+}
+
+// Env is the environment a repository's version sets for its containers, such as "NODE_VERSION=24.1.0", with what its base image sets.
+func Env(r toolrun.Runner, repository string, version string) ([]string, error) {
+	settings, err := settingsFingerprint(r, repository, version)
+	if err != nil {
+		return nil, err
+	}
+	out, err := r.Output("curl", "-sf", "http://"+Address+"/v2/"+repository+"/blobs/"+settings)
+	if err != nil {
+		return nil, err
+	}
+	var image struct {
+		Config struct {
+			Env []string `json:"Env"`
+		} `json:"config"`
+	}
+	err = json.Unmarshal([]byte(out), &image)
+	return image.Config.Env, err
+}
+
+func settingsFingerprint(r toolrun.Runner, repository string, version string) (string, error) {
 	out, err := r.Output("curl", "-sf", "-H", "Accept: "+manifestKinds, "http://"+Address+"/v2/"+repository+"/manifests/"+version)
 	if err != nil {
-		return false, err
+		return "", err
 	}
 	var manifest struct {
 		Config struct {
@@ -82,7 +106,7 @@ func VersionIsImage(r toolrun.Runner, repository string, version string, id stri
 		} `json:"config"`
 	}
 	err = json.Unmarshal([]byte(out), &manifest)
-	return err == nil && manifest.Config.Digest == id, err
+	return manifest.Config.Digest, err
 }
 
 // Remove removes a repository's image with the fingerprint, with every version that names it.

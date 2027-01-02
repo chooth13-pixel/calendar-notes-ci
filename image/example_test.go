@@ -52,3 +52,25 @@ func ExampleChanged() {
 	// calendar-notes-db is the same as in v0.3.0.
 	// go -C ../gitops run ./scripts/cmd/test-pipeline
 }
+
+func ExampleImage_HasUpdates() {
+	runner := toolruntest.New()
+	runner.Reply("git for-each-ref --format=%(creatordate:unix) refs/tags/v0.3.0", toolruntest.Reply{Output: "1798502400"})
+	runner.Reply("docker image inspect --format {{json .Config.Env}} calendar-notes-api:build", toolruntest.Reply{Output: `["NODE_VERSION=24.1.0"]`})
+	runner.Reply("curl -sf -H "+accept+" http://localhost:5001/v2/calendar-notes-api/manifests/0.3.0", toolruntest.Reply{Output: `{"config":{"digest":"sha256:bbb"}}`})
+	runner.Reply("curl -sf http://localhost:5001/v2/calendar-notes-api/blobs/sha256:bbb", toolruntest.Reply{Output: `{"config":{"Env":["NODE_VERSION=24.1.0"]}}`})
+	runner.Reply("trivy image --quiet --image-src remote --pkg-types os --format cyclonedx localhost:5001/calendar-notes-api:0.3.0", toolruntest.Reply{Output: `{"components":[{"type":"library","name":"musl","version":"1.2.6-r7"}]}`})
+	runner.Reply("trivy image --quiet --image-src docker --pkg-types os --format cyclonedx calendar-notes-api:build", toolruntest.Reply{Output: `{"components":[{"type":"library","name":"musl","version":"1.2.6-r8"}]}`})
+	api := image.Image{Repository: "calendar-notes-api"}
+
+	due, _ := image.UpdatesDue(runner, "v0.3.0", "2026-12-30")
+	if due {
+		updates, _ := api.HasUpdates(runner, "v0.3.0", "2026-12-30")
+		fmt.Println(updates)
+	}
+
+	// Output:
+	// calendar-notes-api has other system packages than v0.3.0:
+	//   musl 1.2.6-r8
+	// true
+}

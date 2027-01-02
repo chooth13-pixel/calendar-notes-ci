@@ -65,3 +65,25 @@ func ExampleAddChangelogSection() {
 	// CHANGELOG.md has a new section: web 2.2.0 (2027-01-02).
 	// <nil>
 }
+
+func ExampleStartPackageUpdates() {
+	runner := toolruntest.New()
+
+	packageBranch, _ := release.StartPackageUpdates(runner)
+	_ = release.MoveMain(runner)
+	_ = release.DeleteBranch(runner, packageBranch)
+	_ = release.RebaseOnMain(runner, "test/one")
+
+	for _, call := range runner.Calls() {
+		fmt.Println(call)
+	}
+	// Output:
+	// git log --format=%s main..test/package-updates
+	// git switch --quiet -C test/package-updates main
+	// git -c core.hooksPath=/dev/null commit --quiet --allow-empty -m fix(security): update the system packages
+	// git fetch --quiet . HEAD:main
+	// git switch --quiet main
+	// git branch --quiet -d test/package-updates
+	// git switch --quiet test/one
+	// git -c core.hooksPath=/dev/null rebase --quiet main
+}
