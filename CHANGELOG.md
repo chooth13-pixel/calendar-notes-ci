@@ -1,3 +1,8 @@
+## v0.11.0
+
+### Added
+
+- Tell whether package updates need a release
 ## v0.10.0
 
 ### Added
