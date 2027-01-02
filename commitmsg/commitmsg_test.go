@@ -112,3 +112,20 @@ func TestCheckRangeReadsGivenRange(t *testing.T) {
 		t.Errorf("CheckRange() = %v; want an error naming \"def5678 Fix stuff\"", err)
 	}
 }
+
+// GIVEN a commit message file opens with git's "#" comment lines and a blank line
+// AND its subject is "feat: add the week view"
+// WHEN the commit message check runs on the message
+// THEN it passes
+func TestCheckMessagePassesTypeAndSummary(t *testing.T) {
+	// Arrange
+	message := "# Please enter the commit message for your changes.\n\nfeat: add the week view\n\nThe week starts on Monday.\n"
+
+	// Act
+	err := commitmsg.CheckMessage(message)
+
+	// Assert
+	if err != nil {
+		t.Errorf("CheckMessage() = %v; want nil", err)
+	}
+}

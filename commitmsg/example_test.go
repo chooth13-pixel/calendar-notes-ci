@@ -19,3 +19,11 @@ func ExampleCheckRange() {
 	// def5678 Fix stuff
 	// Reword each one: start it with a type and a short summary, such as "feat: add the week view" or "fix(security): escape event titles". Types: feat, fix, docs, test, refactor, perf, ci, chore, build, style and revert
 }
+
+func ExampleCheckMessage() {
+	err := commitmsg.CheckMessage("Fix stuff\n")
+
+	fmt.Println(err)
+	// Output:
+	// the commit message "Fix stuff" has no type: start it with a type and a short summary, such as "feat: add the week view" or "fix(security): escape event titles". Types: feat, fix, docs, test, refactor, perf, ci, chore, build, style and revert
+}
