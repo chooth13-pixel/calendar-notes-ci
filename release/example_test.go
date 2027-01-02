@@ -2,6 +2,7 @@ package release_test
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/chooth13-pixel/calendar-notes-ci/release"
 	"github.com/chooth13-pixel/calendar-notes-ci/toolrun/toolruntest"
@@ -46,4 +47,21 @@ func ExampleNextVersion() {
 
 	fmt.Println(newestVersion, nextVersion, err)
 	// Output: v1.2.3 1.3.0 <nil>
+}
+
+func ExampleAddChangelogSection() {
+	repo, _ := os.MkdirTemp("", "repo")
+	defer func() { _ = os.RemoveAll(repo) }()
+	start, _ := os.Getwd()
+	_ = os.Chdir(repo)
+	defer func() { _ = os.Chdir(start) }()
+	_ = os.WriteFile("CHANGELOG.md", []byte("# Changelog\n"), 0o644)
+	runner := toolruntest.New()
+
+	err := release.AddChangelogSection(runner, "web 2.2.0 (2027-01-02)", "web 2.2.0")
+
+	fmt.Println(err)
+	// Output:
+	// CHANGELOG.md has a new section: web 2.2.0 (2027-01-02).
+	// <nil>
 }
