@@ -1,3 +1,8 @@
+## v0.10.0
+
+### Added
+
+- Add the dated changelog section
 ## v0.9.0
 
 ### Added
