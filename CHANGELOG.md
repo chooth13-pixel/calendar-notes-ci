@@ -1,3 +1,8 @@
+## v0.9.0
+
+### Added
+
+- Add the commit-msg command, the exceptions step and the image scan review
 ## v0.8.1
 
 ### Other
